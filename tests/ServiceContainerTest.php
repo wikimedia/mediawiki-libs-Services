@@ -104,7 +104,6 @@ class ServiceContainerTest extends TestCase {
 			$exceptionThrown = true;
 			$this->assertSame(
 				'Recursive service instantiation: ' .
-				'Circular dependency when creating service! ' .
 				'service1 -> service2 -> service3 -> service1', $e->getMessage() );
 		}
 		$this->assertTrue( $exceptionThrown, 'RecursiveServiceDependencyException must be thrown' );

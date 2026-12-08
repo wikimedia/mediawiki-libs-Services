@@ -30,48 +30,31 @@ use Psr\Container\ContainerInterface;
  */
 class ServiceContainer implements ContainerInterface, DestructibleService {
 
-	/**
-	 * @var array<string,mixed>
-	 */
-	private $services = [];
+	/** @var array<string,mixed> */
+	private array $services = [];
 
-	/**
-	 * @var array<string,callable>
-	 */
-	private $serviceInstantiators = [];
+	/** @var array<string,callable> */
+	private array $serviceInstantiators = [];
 
-	/**
-	 * @var array<string,callable[]>
-	 */
-	private $serviceManipulators = [];
+	/** @var array<string,callable[]> */
+	private array $serviceManipulators = [];
 
-	/**
-	 * @var array<string,true> Set of services that got disabled via {@see disableService}
-	 */
-	private $disabled = [];
+	/** @var array<string,true> Set of services that got disabled via {@see disableService} */
+	private array $disabled = [];
 
-	/**
-	 * @var array
-	 */
-	private $extraInstantiationParams;
+	private bool $destroyed = false;
 
-	/**
-	 * @var bool
-	 */
-	private $destroyed = false;
-
-	/**
-	 * @var array<string,true> Set of services currently being created, to detect loops
-	 */
-	private $servicesBeingCreated = [];
+	/** @var array<string,true> Set of services currently being created, to detect loops */
+	private array $servicesBeingCreated = [];
 
 	/**
 	 * @param array $extraInstantiationParams Any additional parameters to be passed to the
 	 * instantiator function when creating a service. This is typically used to provide
 	 * access to additional ServiceContainers or Config objects.
 	 */
-	public function __construct( array $extraInstantiationParams = [] ) {
-		$this->extraInstantiationParams = $extraInstantiationParams;
+	public function __construct(
+		private readonly array $extraInstantiationParams = []
+	) {
 	}
 
 	/**
@@ -132,8 +115,6 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 	 * Imports all wiring defined in $container. Wiring defined in $container
 	 * will override any wiring already defined locally. However, already
 	 * existing service instances will be preserved.
-	 *
-	 * @since 1.28
 	 *
 	 * @param ServiceContainer $container
 	 * @param string[] $skip A list of service names to skip during import
@@ -281,8 +262,6 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 	 *
 	 * @note This will fail if the service was already instantiated.
 	 *
-	 * @since 1.32
-	 *
 	 * @param string $name The name of the service to manipulate.
 	 * @param callable $manipulator Callback function that manipulates, wraps or replaces a
 	 * service instance. The callback receives the new service instance and this
@@ -309,7 +288,7 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 	 * Disables a service.
 	 *
 	 * @note Attempts to call getService() for a disabled service will result
-	 * in a DisabledServiceException. Calling peekService for a disabled service will
+	 * in a ServiceDisabledException. Calling peekService for a disabled service will
 	 * return null. Disabled services are listed by getServiceNames(). A disabled service
 	 * can be enabled again using redefineService().
 	 *
@@ -356,8 +335,7 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 			$instance->destroy();
 		}
 
-		unset( $this->services[$name] );
-		unset( $this->disabled[$name] );
+		unset( $this->services[$name], $this->disabled[$name] );
 	}
 
 	/**
@@ -414,8 +392,8 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 
 		if ( isset( $this->servicesBeingCreated[$name] ) ) {
 			throw new RecursiveServiceDependencyException(
-				"Circular dependency when creating service! " .
-				implode( ' -> ', array_keys( $this->servicesBeingCreated ) ) . " -> $name" );
+				implode( ' -> ', array_keys( $this->servicesBeingCreated ) ) . " -> $name"
+			);
 		}
 
 		$this->servicesBeingCreated[$name] = true;
@@ -448,7 +426,6 @@ class ServiceContainer implements ContainerInterface, DestructibleService {
 	/**
 	 * @param string $name
 	 * @return bool Whether the service is disabled
-	 * @since 1.28
 	 */
 	public function isServiceDisabled( string $name ): bool {
 		return isset( $this->disabled[$name] );

@@ -10,9 +10,9 @@ declare( strict_types = 1 );
 
 namespace Wikimedia\Services;
 
-use Exception;
 use Psr\Container\ContainerExceptionInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Exception thrown when trying to access a disabled service.
@@ -22,9 +22,9 @@ class ServiceDisabledException extends RuntimeException
 
 	/**
 	 * @param string $serviceName
-	 * @param Exception|null $previous
+	 * @param Throwable|null $previous
 	 */
-	public function __construct( string $serviceName, ?Exception $previous = null ) {
+	public function __construct( string $serviceName, ?Throwable $previous = null ) {
 		parent::__construct( "Service disabled: $serviceName", 0, $previous );
 	}
 

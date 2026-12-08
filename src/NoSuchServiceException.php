@@ -10,9 +10,9 @@ declare( strict_types = 1 );
 
 namespace Wikimedia\Services;
 
-use Exception;
 use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Exception thrown when the requested service is not known.
@@ -22,9 +22,9 @@ class NoSuchServiceException extends RuntimeException
 
 	/**
 	 * @param string $serviceName
-	 * @param Exception|null $previous
+	 * @param Throwable|null $previous
 	 */
-	public function __construct( string $serviceName, ?Exception $previous = null ) {
+	public function __construct( string $serviceName, ?Throwable $previous = null ) {
 		parent::__construct( "No such service: $serviceName", 0, $previous );
 	}
 
